@@ -1,1 +1,159 @@
 
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixelAtmosphere – Free Wallpapers</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d1c;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:55px 20px;background:linear-gradient(135deg,#261344,#111020)}
+h1{font-size:42px;margin:0;color:#d9b8ff}
+header p{color:#c7b9d8}
+main{max-width:1100px;margin:auto;padding:30px 20px}
+input{width:100%;padding:15px;border:1px solid #55416f;border-radius:12px;background:#211a30;color:white;font-size:16px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.filters button,.download{border:0;border-radius:9px;padding:11px 16px;background:#7545a8;color:white;cursor:pointer}
+.filters button:hover,.download:hover{background:#9664cb}
+.filters button.active{background:#b17ae8;color:#180d25}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.card{background:#211a30;padding:12px;border-radius:15px}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}
+.card h3{margin:13px 0 10px}
+.download{width:100%;font-size:15px}
+footer{text-align:center;padding:35px;color:#a99bb9}
+</style>
+</head>
+<body>
+<header>
+<h1>PixelAtmosphere</h1>
+<p>Find your atmosphere. Download your wallpaper.</p>
+</header>
+
+<main>
+<input id="search" type="search" placeholder="Zoek een wallpaper...">
+
+<div class="filters">
+<button class="active" data-category="Alles">Alles</button>
+<button data-category="Natuur">Natuur</button>
+<button data-category="Ruimte">Ruimte</button>
+<button data-category="Abstract">Abstract</button>
+<button data-category="Minimal">Minimal</button>
+</div>
+
+<div class="grid" id="gallery"></div>
+</main>
+
+<footer>© 2026 PixelAtmosphere · Free wallpapers</footer>
+
+<script>
+const wallpapers = [
+ {name:"Purple Mountains",category:"Natuur",colors:["#251044","#a66ce0"],type:0},
+ {name:"Dreamy Space",category:"Ruimte",colors:["#090d2c","#6b55d9"],type:1},
+ {name:"Abstract Waves",category:"Abstract",colors:["#321044","#e078bd"],type:2},
+ {name:"Quiet Forest",category:"Natuur",colors:["#092d2b","#69b69b"],type:3},
+ {name:"Soft Minimal",category:"Minimal",colors:["#24213b","#d4b8e8"],type:4},
+ {name:"Cosmic Glow",category:"Ruimte",colors:["#170d35","#e18bc9"],type:5}
+];
+
+function makeSVG(item){
+ const [a,b]=item.colors;
+ let art="";
+ if(item.type===0) art=`
+ <circle cx="1450" cy="250" r="130" fill="#f3c9ff" opacity=".8"/>
+ <path d="M0 760 L420 300 800 760 1180 390 1920 850 V1080 H0Z" fill="#59347d"/>
+ <path d="M0 900 L550 510 980 900 1450 520 1920 900 V1080 H0Z" fill="#30204e"/>`;
+ if(item.type===1) art=`
+ <circle cx="1400" cy="350" r="190" fill="#c6a9ff" opacity=".85"/>
+ <circle cx="1450" cy="300" r="190" fill="${a}"/>
+ <g fill="white"><circle cx="250" cy="200" r="5"/><circle cx="700" cy="400" r="7"/><circle cx="1100" cy="150" r="4"/><circle cx="350" cy="700" r="6"/><circle cx="1700" cy="750" r="5"/></g>`;
+ if(item.type===2) art=`
+ <path d="M0 650 Q450 100 900 600 T1920 400 V1080 H0Z" fill="#a84f9c" opacity=".8"/>
+ <path d="M0 820 Q500 300 1000 750 T1920 550 V1080 H0Z" fill="#603078"/>
+ <path d="M0 950 Q600 550 1200 850 T1920 750 V1080 H0Z" fill="#321b50"/>`;
+ if(item.type===3) art=`
+ <circle cx="1500" cy="250" r="120" fill="#d9e8ae"/>
+ <path d="M0 700 L300 300 650 700 1000 250 1400 700 1700 350 1920 700 V1080 H0Z" fill="#28665b"/>
+ <path d="M0 850 Q500 600 1000 850 T1920 800 V1080 H0Z" fill="#123d39"/>`;
+ if(item.type===4) art=`
+ <circle cx="960" cy="540" r="260" fill="#d9c2ed"/>
+ <circle cx="960" cy="540" r="170" fill="#9d7cba"/>
+ <path d="M0 900 H1920 V1080 H0Z" fill="#3c3152"/>`;
+ if(item.type===5) art=`
+ <circle cx="960" cy="540" r="330" fill="#d98bd5" opacity=".8"/>
+ <circle cx="960" cy="540" r="230" fill="#7c4cba"/>
+ <circle cx="960" cy="540" r="120" fill="#f3b9df"/>
+ <g fill="white"><circle cx="300" cy="250" r="5"/><circle cx="1600" cy="200" r="6"/><circle cx="400" cy="850" r="4"/><circle cx="1550" cy="850" r="5"/></g>`;
+
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+ <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+ <rect width="1920" height="1080" fill="url(#bg)"/>${art}</svg>`;
+}
+
+let selected="Alles";
+const gallery=document.getElementById("gallery");
+const search=document.getElementById("search");
+
+function showWallpapers(){
+ gallery.innerHTML="";
+ const term=search.value.toLowerCase();
+ wallpapers.filter(w=>
+  (selected==="Alles"||w.category===selected)&&
+  w.name.toLowerCase().includes(term)
+ ).forEach(w=>{
+  const svg=makeSVG(w);
+  const image="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  const card=document.createElement("div");
+  card.className="card";
+  const img=document.createElement("img");
+  img.src=image;
+  img.alt=w.name;
+  const title=document.createElement("h3");
+  title.textContent=w.name;
+  const button=document.createElement("button");
+  button.className="download";
+  button.textContent="Download PNG";
+  button.addEventListener("click",()=>downloadPNG(svg,w.name));
+  card.append(img,title,button);
+  gallery.appendChild(card);
+ });
+}
+
+function downloadPNG(svg,name){
+ const blob=new Blob([svg],{type:"image/svg+xml"});
+ const url=URL.createObjectURL(blob);
+ const img=new Image();
+ img.onload=()=>{
+  const canvas=document.createElement("canvas");
+  canvas.width=1920;
+  canvas.height=1080;
+  canvas.getContext("2d").drawImage(img,0,0);
+  canvas.toBlob(png=>{
+   const link=document.createElement("a");
+   const pngURL=URL.createObjectURL(png);
+   link.href=pngURL;
+   link.download=name.toLowerCase().replaceAll(" ","-")+".png";
+   link.click();
+   URL.revokeObjectURL(pngURL);
+   URL.revokeObjectURL(url);
+  },"image/png");
+ };
+ img.src=url;
+}
+
+document.querySelectorAll(".filters button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelector(".filters button.active").classList.remove("active");
+  button.classList.add("active");
+  selected=button.dataset.category;
+  showWallpapers();
+ });
+});
+
+search.addEventListener("input",showWallpapers);
+showWallpapers();
+</script>
+</body>
+</html>
+
